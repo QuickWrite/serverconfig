@@ -19,10 +19,14 @@ BACKUP_SOURCES=(
   "/srv/caddy"
   "/srv/caddy/data"
   "/srv/caddy/config"
+  "/srv/forgejo"
+  "/srv/woodpecker"
   "/srv/overleaf/overleaf"
   "/srv/overleaf/redis"
   "/var/www"
 )
+
+POSTGRES_CONTAINER_NAME="postgres"
 
 MONGO_CONTAINER_NAME="mongo"
 MONGO_REPLICA_SET="overleaf"
@@ -123,6 +127,24 @@ if docker ps --filter "name=${MONGO_CONTAINER_NAME}" --format '{{.Names}}' | gre
   fi
 else
   warn "MongoDB container not running, skipping mongo dumps."
+fi
+
+# PostgreSQL dumps
+if docker ps --filter "name=${POSTGRES_CONTAINER_NAME}" --format '{{.Names}}' | grep -q .; then
+  if docker exec "${POSTGRES_CONTAINER_NAME}" sh -c 'pg_isready -U "${POSTGRES_USER:-postgres}"' >/dev/null 2>&1; then
+    PG_OUT="${BACKUP_DIR}/postgres_${TIMESTAMP}.sql.gz"
+    log "Dumping PostgreSQL (all databases) -> $(basename "$PG_OUT")"
+    if docker exec "${POSTGRES_CONTAINER_NAME}" sh -c 'pg_dumpall -U "${POSTGRES_USER:-postgres}"' | gzip > "$PG_OUT"; then
+      :
+    else
+      warn "  Failed to dump PostgreSQL"
+      rm -f "$PG_OUT" || true
+    fi
+  else
+    warn "PostgreSQL container not ready, skipping postgres dump."
+  fi
+else
+  warn "PostgreSQL container not running, skipping postgres dump."
 fi
 
 # Directory backups

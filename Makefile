@@ -5,7 +5,9 @@ PROJECT_NAME  := infra
 
 COMPOSE_FILES := \
 	-f compose/core.yaml \
-	-f compose/overleaf.yaml
+	-f compose/overleaf.yaml \
+	-f compose/database.yaml \
+	-f compose/git.yaml
 
 COMPOSE_CMD   := $(COMPOSE) --env-file $(ENV_FILE) $(COMPOSE_FILES) -p $(PROJECT_NAME)
 

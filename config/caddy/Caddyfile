@@ -12,3 +12,17 @@
     root /var/www
     file_server
 }
+
+# -------------------------------------------------
+# Git/Source control
+# -------------------------------------------------
+{$FORGEJO_SUBDOMAIN}.{$BASE_DOMAIN} {
+    reverse_proxy forgejo:3000
+}
+
+# -------------------------------------------------
+# CI
+# -------------------------------------------------
+{$WOODPECKER_SUBDOMAIN}.{$BASE_DOMAIN} {
+    reverse_proxy woodpecker-server:8000
+}

@@ -1,0 +1,24 @@
+networks:
+  net:
+    external: true
+
+  db-internal:
+    driver: bridge
+    internal: true
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: postgres
+    restart: unless-stopped
+    env_file: "/opt/infra/.env"
+    volumes:
+      - /srv/postgres/data:/var/lib/postgresql
+      - ../config/postgres/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - db-internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
