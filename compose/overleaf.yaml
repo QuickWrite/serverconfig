@@ -30,6 +30,8 @@ services:
 
       OVERLEAF_MONGO_URL: mongodb://mongo:27017/sharelatex?replicaSet=overleaf
 
+      OVERLEAF_INVITE_TOKEN_SECRET: ${OVERLEAF_INVITE_TOKEN_SECRET}
+
       OVERLEAF_REDIS_HOST: redis
       REDIS_HOST: redis
 
